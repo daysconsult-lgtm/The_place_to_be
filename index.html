@@ -1,0 +1,900 @@
+<!doctype html>
+<html lang="fr-BE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>The Place To Be Grill'House · Jette</title>
+  <meta name="description" content="The Place To Be Grill'House, rond-point de la Cité Jardin 6, 1090 Jette. Gyros, kefta, merguez, brochettes, pittas et frites grillés sous vos yeux.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@400;600&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Restaurant",
+    "name": "The Place To Be Grill'House",
+    "telephone": "+32 2 267 97 40",
+    "servesCuisine": ["Grillades", "Kebab", "Snacks"],
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Rond-Point de la Cité Jardin 6",
+      "postalCode": "1090",
+      "addressLocality": "Jette",
+      "addressCountry": "BE"
+    },
+    "geo": { "@type": "GeoCoordinates", "latitude": 50.889317, "longitude": 4.326638 },
+    "hasMap": "https://www.google.com/maps/search/?api=1&query=Rond-Point+de+la+Cit%C3%A9+Jardin+6%2C+1090+Jette",
+    "openingHoursSpecification": [
+      { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Tuesday", "Sunday"], "opens": "11:30", "closes": "21:15" },
+      { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Wednesday", "Thursday", "Friday", "Saturday"], "opens": "11:30", "closes": "22:00" }
+    ]
+  }
+  </script>
+  <style>
+    /*
+      Idée directrice : « ça grille devant toi ».
+      Le site est une braise : fond noir, rouge feu, et la carte rendue comme un ticket de caisse
+      qu'on tend au client au comptoir. Pas de template : la structure suit le produit.
+    */
+    :root {
+      --braise: #0d0d0d;
+      --suie: #161616;
+      --feu: #e82030;
+      --feu-sombre: #b8141f;
+      --ticket: #f2ede3;
+      --encre: #151515;
+      --cendre: #8c8782;
+      --texte: #efe9df;
+      --display: "Anton", "Impact", sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, monospace;
+      --corps: "Barlow", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--braise);
+      color: var(--texte);
+      font-family: var(--corps);
+      font-size: 1.05rem;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+    a { color: inherit; }
+    :focus-visible { outline: 3px solid var(--feu); outline-offset: 3px; }
+
+    /* Bandeau maquette : à garder tant que le commerçant n'a pas signé */
+    .bandeau {
+      background: #f5c518;
+      color: #1a1a1a;
+      text-align: center;
+      font-weight: 600;
+      padding: .55rem 1rem;
+      font-size: .88rem;
+    }
+
+    /* Bande défilante : le nom des produits, comme sur le grill */
+    .bande {
+      background: var(--feu);
+      color: #fff;
+      overflow: hidden;
+      white-space: nowrap;
+      border-block: 2px solid var(--braise);
+    }
+    .bande-piste {
+      display: inline-flex;
+      gap: 2rem;
+      padding: .6rem 0;
+      font-family: var(--display);
+      font-size: 1.25rem;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      animation: defile 28s linear infinite;
+    }
+    .bande-piste span::after { content: "✹"; margin-left: 2rem; opacity: .8; }
+    @keyframes defile { to { transform: translateX(-50%); } }
+    @media (prefers-reduced-motion: reduce) {
+      .bande-piste { animation: none; }
+      html { scroll-behavior: auto; }
+    }
+
+    /* En-tête : le logo en vedette, une carte du jour numérotée, et une commande toujours visible */
+    header.haut {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+      padding: .9rem clamp(1rem, 3vw, 2rem);
+      background: rgba(13, 13, 13, .94);
+      backdrop-filter: blur(8px);
+      border-bottom: 3px solid var(--feu);
+    }
+    .marque { display: block; line-height: 0; }
+    .marque img { display: block; height: clamp(60px, 8vw, 84px); width: auto; }
+    nav.liens {
+      display: flex;
+      gap: clamp(1.25rem, 3vw, 2.5rem);
+      font-family: var(--display);
+      font-size: clamp(1.1rem, 2vw, 1.5rem);
+      text-transform: uppercase;
+      letter-spacing: .03em;
+    }
+    nav.liens a {
+      position: relative;
+      text-decoration: none;
+      color: var(--texte);
+      padding: .2rem 0;
+    }
+    nav.liens a span {
+      font-family: var(--mono);
+      font-size: .62em;
+      color: var(--feu);
+      vertical-align: top;
+      margin-right: .3em;
+    }
+    nav.liens a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -4px;
+      height: 3px;
+      background: var(--feu);
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform .3s cubic-bezier(.2, .7, .2, 1);
+    }
+    nav.liens a:hover::after,
+    nav.liens a:focus-visible::after { transform: scaleX(1); }
+    header.haut .bouton { font-size: 1rem; padding: .8rem 1.4rem; }
+
+    /* Téléphone : logo et commande sur la première ligne, la carte en trois grosses cases dessous */
+    @media (max-width: 720px) {
+      header.haut { flex-wrap: wrap; padding: .6rem 1rem .9rem; gap: .7rem 1rem; }
+      .marque img { height: 58px; }
+      header.haut .bouton { order: 2; padding: .7rem 1rem; font-size: .9rem; }
+      nav.liens {
+        order: 3;
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0;
+        font-size: 1.25rem;
+        text-align: center;
+        border-top: 1px solid #2a2a2a;
+        padding-top: .2rem;
+      }
+      nav.liens a { padding: .75rem 0; min-height: 44px; display: flex; align-items: center; justify-content: center; }
+      nav.liens a::after { bottom: 0; }
+    }
+
+    .bouton {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      padding: .85rem 1.3rem;
+      font-family: var(--mono);
+      font-weight: 600;
+      font-size: .9rem;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      text-decoration: none;
+      border: 2px solid var(--feu);
+      transition: background .2s, color .2s;
+    }
+    .bouton-feu { background: var(--feu); color: #fff; }
+    .bouton-feu:hover { background: var(--feu-sombre); border-color: var(--feu-sombre); }
+    .bouton-contour { color: var(--texte); }
+    .bouton-contour:hover { background: var(--texte); color: var(--braise); border-color: var(--texte); }
+
+    /* Accueil : le titre prend toute la place, le logo sert de signature */
+    .accueil {
+      position: relative;
+      padding: 3.5rem 1.25rem 4rem;
+      max-width: 1180px;
+      margin: 0 auto;
+      display: grid;
+      gap: 2.5rem;
+      align-items: center;
+    }
+    @media (min-width: 900px) {
+      .accueil { grid-template-columns: 1.4fr 1fr; gap: 3rem; padding-top: 5rem; }
+    }
+    .accueil h1 {
+      font-family: var(--display);
+      font-weight: 400;
+      font-size: clamp(4.2rem, 17vw, 11rem);
+      line-height: .84;
+      margin: 0;
+      text-transform: uppercase;
+      letter-spacing: -.005em;
+    }
+    .accueil h1 .ligne-feu { color: var(--feu); display: block; }
+
+    /* « Grille. » : la braise chauffe, la grille marque le mot, les étincelles montent.
+       Chaque effet reste sobre et s'arrête si la personne préfère moins de mouvement. */
+    .grille {
+      position: relative;
+      display: inline-block;
+      animation: chauffe 2.6s ease-in-out infinite alternate;
+    }
+    .grille .barres {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: .02em;
+      height: .09em;
+      background: repeating-linear-gradient(90deg, var(--texte) 0 .09em, transparent .09em .34em);
+      transform-origin: left center;
+      transform: scaleX(0);
+      animation: marque 1s .4s cubic-bezier(.2, .7, .2, 1) forwards;
+    }
+    .grille .braises { position: absolute; left: 0; right: 0; bottom: 0; height: 1.2em; pointer-events: none; }
+    .grille .braises i {
+      position: absolute;
+      bottom: 0;
+      width: .09em;
+      height: .09em;
+      border-radius: 50%;
+      background: #ffa33a;
+      box-shadow: 0 0 .25em #ff7a1c;
+      opacity: 0;
+      animation: monte 3.2s ease-in infinite;
+    }
+    .grille .braises i:nth-child(1) { left: 8%;  animation-delay: 0s; }
+    .grille .braises i:nth-child(2) { left: 26%; animation-delay: .5s; }
+    .grille .braises i:nth-child(3) { left: 41%; animation-delay: 1.1s; }
+    .grille .braises i:nth-child(4) { left: 58%; animation-delay: .3s; }
+    .grille .braises i:nth-child(5) { left: 72%; animation-delay: 1.6s; }
+    .grille .braises i:nth-child(6) { left: 86%; animation-delay: .8s; }
+    .grille .braises i:nth-child(7) { left: 17%; animation-delay: 2s; }
+    .grille .braises i:nth-child(8) { left: 64%; animation-delay: 2.4s; }
+    @keyframes chauffe {
+      from { text-shadow: 0 0 0 rgba(255, 122, 28, 0); }
+      to   { text-shadow: 0 0 .35em rgba(255, 122, 28, .45), 0 0 .8em rgba(232, 32, 48, .3); }
+    }
+    @keyframes marque { to { transform: scaleX(1); } }
+    @keyframes monte {
+      0%   { transform: translate(0, 0) scale(1); opacity: 0; }
+      15%  { opacity: 1; }
+      100% { transform: translate(.4em, -3em) scale(.3); opacity: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .grille, .grille .barres, .grille .braises i { animation: none; }
+      .grille .barres { transform: scaleX(1); }
+      .grille .braises { display: none; }
+    }
+    .accueil h1 .ligne-contour {
+      display: block;
+      color: transparent;
+      -webkit-text-stroke: 2px var(--texte);
+    }
+    .accueil p.intro {
+      font-size: 1.2rem;
+      max-width: 30rem;
+      margin: 1.5rem 0 2rem;
+      color: #d8d1c6;
+    }
+    .accueil .actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+    .preuve {
+      margin: .8rem 0 0;
+      font-family: var(--mono);
+      font-size: .9rem;
+      color: var(--texte);
+    }
+    .preuve strong { color: var(--feu); font-weight: 600; }
+    .signature {
+      justify-self: center;
+      width: min(340px, 80vw);
+      transform: rotate(-4deg);
+      filter: drop-shadow(0 22px 40px rgba(0,0,0,.7));
+    }
+    /* Logo HD à fond transparent : pas de cadre ni de disque ajouté, il porte sa propre forme */
+    .signature img { display: block; width: 100%; height: auto; }
+    .adresse-accueil {
+      margin-top: 1.5rem;
+      font-family: var(--mono);
+      font-size: .85rem;
+      color: var(--cendre);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+    }
+
+    /* Carte : le ticket de caisse */
+    .carte-section {
+      background: var(--suie);
+      padding: 4rem 1.25rem 5rem;
+      border-block: 1px solid #262626;
+    }
+    .carte-titre {
+      max-width: 1180px;
+      margin: 0 auto 2.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .carte-titre h2 {
+      font-family: var(--display);
+      font-weight: 400;
+      font-size: clamp(2.6rem, 7vw, 5rem);
+      line-height: .9;
+      margin: 0;
+      text-transform: uppercase;
+    }
+    .carte-titre p { margin: 0; font-family: var(--mono); font-size: .85rem; color: var(--cendre); max-width: 22rem; }
+
+    .ticket {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      background: var(--ticket);
+      color: var(--encre);
+      font-family: var(--mono);
+      font-size: 1rem;
+      padding: 2rem 2rem 2.4rem;
+      position: relative;
+      box-shadow: 0 30px 60px rgba(0,0,0,.5);
+    }
+    /* Ticket qui se déroule : la hauteur s'ouvre et le papier glisse vers le bas */
+    /* Bouton bien visible : c'est le seul moyen d'ouvrir le menu */
+    .derouler {
+      display: block;
+      width: 100%;
+      min-height: 56px;
+      margin: 1.2rem 0 0;
+      padding: .9rem;
+      font-family: var(--display);
+      font-weight: 400;
+      font-size: 1.35rem;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      color: #fff;
+      background: var(--feu);
+      border: 0;
+      cursor: pointer;
+      transition: background .2s;
+    }
+    .derouler:hover, .derouler:focus-visible { background: var(--feu-sombre); }
+    .derouler:focus-visible { outline: 3px solid var(--encre); outline-offset: 3px; }
+    .ticket.ouvert .derouler { background: var(--encre); }
+    .ticket-sommaire { display: block; margin-top: .6rem; font-size: .78rem; color: #5b5b5b; line-height: 1.5; }
+    .ticket-corps {
+      display: grid;
+      grid-template-rows: 1fr;
+      transition: grid-template-rows 1.1s cubic-bezier(.2, .7, .2, 1);
+    }
+    .ticket-inner {
+      min-height: 0;
+      overflow: hidden;
+      transition: clip-path 1.1s cubic-bezier(.2, .7, .2, 1);
+    }
+    /* Replié seulement si le script tourne : sans JavaScript, la carte reste visible */
+    .js .ticket-corps { grid-template-rows: 0fr; }
+    .js .ticket-inner { clip-path: inset(0 0 100% 0); }
+    .js .ticket.ouvert .ticket-corps { grid-template-rows: 1fr; }
+    .js .ticket.ouvert .ticket-inner { clip-path: inset(0 0 0 0); }
+    @media (prefers-reduced-motion: reduce) {
+      .ticket-corps, .ticket-inner { transition: none; }
+    }
+
+    /* Bords dentelés : des cercles en bas du reçu, sans masque, pour que le contenu reste visible */
+    .ticket::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -9px;
+      height: 9px;
+      background: radial-gradient(circle at 8px 0, var(--ticket) 8px, transparent 8.5px) 0 0 / 16px 9px repeat-x;
+    }
+    .ticket-entete { text-align: center; border-bottom: 2px dashed #333; padding-bottom: 1rem; margin-bottom: 1rem; }
+    .ticket-entete strong { display: block; font-family: var(--display); font-weight: 400; font-size: 1.7rem; letter-spacing: .02em; text-transform: uppercase; }
+    .ticket-entete span { font-size: .78rem; }
+    /* Rubriques en bandeau noir : on voit tout de suite où commence chaque partie */
+    .ticket h3 {
+      font-family: var(--display);
+      font-weight: 400;
+      font-size: 1.45rem;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      line-height: 1;
+      margin: 1.8rem 0 .7rem;
+      padding: .5rem .7rem .45rem;
+      color: var(--ticket);
+      background: var(--encre);
+      border-left: 6px solid var(--feu);
+    }
+    .ticket-inner > h3:first-child { margin-top: 1.4rem; }
+    .ticket ul { list-style: none; margin: 0; padding: 0; }
+    .ticket li {
+      display: flex;
+      align-items: baseline;
+      gap: .4rem;
+      padding: .2rem 0;
+    }
+    .ticket li .pointille {
+      flex: 1;
+      border-bottom: 1px dotted #7a7a7a;
+      transform: translateY(-4px);
+      min-width: 1rem;
+    }
+    .ticket li .detail { display: block; color: #5b5b5b; font-size: .76rem; }
+    .ticket li .prix { white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 600; }
+    .ticket li .trait { flex: none; align-self: flex-start; width: .7rem; height: 2px; margin-top: .75em; background: var(--feu-sombre); }
+    .ticket-total {
+      border-top: 2px dashed #333;
+      margin-top: 1.3rem;
+      padding-top: .9rem;
+      font-size: .8rem;
+      text-align: center;
+      color: #4a4a4a;
+    }
+    .ticket-total strong { display: block; font-family: var(--display); font-weight: 400; font-size: 1.15rem; letter-spacing: .03em; color: var(--encre); }
+
+    /* Avis : quatre phrases, en grand */
+    .avis-section { padding: 5rem 1.25rem; max-width: 1180px; margin: 0 auto; }
+    .avis-section h2 {
+      font-family: var(--display);
+      font-weight: 400;
+      font-size: clamp(2.4rem, 6vw, 4.2rem);
+      text-transform: uppercase;
+      margin: 0 0 2.5rem;
+      line-height: .95;
+    }
+    .avis-section h2 span { color: var(--feu); }
+    .avis-liste {
+      display: grid;
+      gap: 1.4rem;
+      grid-template-columns: 1fr;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    @media (min-width: 860px) {
+      .avis-liste { grid-template-columns: 1fr 1fr; }
+      .avis-liste li:first-child { grid-column: 1 / -1; }
+    }
+    .avis-liste blockquote {
+      margin: 0;
+      padding: 1.5rem 1.6rem;
+      border-left: 4px solid var(--feu);
+      background: #1a1a1a;
+    }
+    .avis-liste li:first-child blockquote {
+      font-family: var(--display);
+      font-size: clamp(1.5rem, 3.4vw, 2.3rem);
+      line-height: 1.15;
+      text-transform: none;
+      font-weight: 400;
+      color: var(--texte);
+      padding: 2rem 2.2rem;
+    }
+    .avis-liste blockquote p { margin: 0; color: #e4ddd1; }
+    .avis-liste li:not(:first-child) blockquote p { font-size: 1rem; }
+    .avis-liste footer { margin-top: .9rem; font-family: var(--mono); font-size: .8rem; color: var(--cendre); }
+    .etoiles { color: var(--feu); letter-spacing: .2em; margin-bottom: .6rem; }
+
+    /* Infos : la rue, l'heure, le téléphone */
+    .infos-section {
+      background: var(--feu);
+      color: #fff;
+      padding: 4rem 1.25rem;
+    }
+    .infos-grille {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: grid;
+      gap: 2.5rem;
+    }
+    @media (min-width: 860px) { .infos-grille { grid-template-columns: 1.2fr 1fr; align-items: start; } }
+    .infos-section h2 {
+      font-family: var(--display);
+      font-weight: 400;
+      font-size: clamp(2.6rem, 7vw, 5rem);
+      line-height: .9;
+      text-transform: uppercase;
+      margin: 0 0 1rem;
+    }
+    .infos-section .gros {
+      font-family: var(--display);
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      line-height: 1.05;
+      text-transform: uppercase;
+      margin: 0 0 1.5rem;
+    }
+    .infos-section .bouton-noir { background: var(--braise); color: #fff; border-color: var(--braise); }
+    .infos-section .bouton-noir:hover { background: #000; }
+    .infos-section .bouton-blanc { background: transparent; color: #fff; border-color: #fff; }
+    .infos-section .bouton-blanc:hover { background: #fff; color: var(--feu); }
+    .infos-section .boutons { display: flex; flex-wrap: wrap; gap: .75rem; }
+    /* Horaires : petit ticket noir posé sur le fond rouge */
+    .horaires {
+      background: var(--braise);
+      color: var(--texte);
+      padding: 1.4rem 1.6rem 1.6rem;
+      font-family: var(--mono);
+      box-shadow: 0 20px 40px rgba(0,0,0,.35);
+    }
+    .horaires h3 {
+      font-family: var(--display);
+      font-weight: 400;
+      font-size: 1.8rem;
+      text-transform: uppercase;
+      letter-spacing: .03em;
+      margin: 0 0 .8rem;
+      padding-bottom: .6rem;
+      border-bottom: 2px dashed rgba(255,255,255,.35);
+    }
+    .horaires table { width: 100%; border-collapse: collapse; font-size: 1rem; }
+    .horaires th { text-align: left; font-weight: 400; padding: .45rem 0; }
+    .horaires td { text-align: right; padding: .45rem 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .horaires .ferme { color: var(--feu); }
+    .horaires tr.aujourdhui th, .horaires tr.aujourdhui td { color: #fff; font-weight: 600; }
+    .horaires tr.aujourdhui th::after { content: " · aujourd'hui"; color: var(--feu); font-weight: 400; font-size: .8rem; }
+
+    footer.pied {
+      background: var(--braise);
+      padding: 3rem 1.25rem 3.5rem;
+      font-family: var(--mono);
+      font-size: .9rem;
+      color: var(--cendre);
+      border-top: 3px solid var(--feu);
+    }
+    .pied-grille {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 1fr;
+      gap: 2rem;
+      align-items: start;
+    }
+    footer.pied strong { display: block; font-family: var(--display); font-weight: 400; font-size: 1.6rem; color: var(--texte); letter-spacing: .03em; text-transform: uppercase; margin-bottom: .4rem; line-height: 1; }
+    footer.pied p { margin: 0; }
+    footer.pied a { color: var(--texte); }
+    .pied-titre { display: block; color: var(--feu); text-transform: uppercase; letter-spacing: .08em; font-size: .75rem; margin-bottom: .5rem; }
+    .pied-carte { display: block; text-decoration: none; padding: .9rem 1rem; margin: -.9rem -1rem; border: 1px solid transparent; transition: border-color .2s, background .2s; }
+    .pied-carte:hover, .pied-carte:focus-visible { border-color: var(--feu); background: rgba(232,32,48,.08); }
+    .pied-adresse { display: block; color: var(--texte); line-height: 1.5; }
+    .pied-lien { display: inline-block; margin-top: .6rem; color: var(--feu); text-decoration: underline; text-underline-offset: 3px; }
+    @media (max-width: 720px) {
+      .pied-grille { grid-template-columns: 1fr; gap: 1.8rem; }
+      .pied-carte { margin: 0; border-color: rgba(255,255,255,.2); }
+      .horaires { padding: 1.2rem 1.1rem 1.4rem; }
+      .horaires table { font-size: .92rem; }
+      .horaires tr.aujourdhui th::after { content: "aujourd'hui"; display: block; }
+    }
+    /* Réactivité : téléphones étroits (360 px), grands téléphones, tablettes, ordinateurs larges */
+    @media (max-width: 480px) {
+      .accueil { padding: 2.5rem 1rem 3rem; gap: 2rem; }
+      .accueil p.intro { font-size: 1.05rem; }
+      .accueil .actions .bouton { flex: 1 1 100%; }
+      .signature { width: min(260px, 70vw); }
+      .carte-section { padding: 3rem .9rem 3.5rem; }
+      .ticket { padding: 1.4rem 1.1rem 1.8rem; font-size: .92rem; }
+      .ticket li { gap: .3rem; }
+      .avis-section { padding: 3.5rem 1rem; }
+      .avis-liste blockquote { padding: 1.2rem 1.1rem; }
+      .infos-section { padding: 3rem 1rem; }
+      .infos-section .boutons .bouton { flex: 1 1 100%; }
+      .bande-piste { font-size: 1rem; }
+    }
+    @media (min-width: 721px) and (max-width: 1024px) {
+      .accueil { padding-inline: 2rem; }
+      .ticket { max-width: 620px; }
+    }
+    @media (min-width: 1200px) {
+      .accueil { max-width: 1280px; }
+      .ticket { max-width: 760px; font-size: 1.05rem; }
+      .carte-titre, .avis-section, .infos-grille { max-width: 1280px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bandeau" role="note">Maquette proposée, non publiée. Ce site n'est pas en ligne tant que le commerçant n'a pas validé.</div>
+
+  <header class="haut">
+    <a class="marque" href="#accueil">
+      <img src="logo-texte.png" alt="The Place To Be Grill'House" width="678" height="874" decoding="async">
+    </a>
+    <nav class="liens" aria-label="Navigation principale">
+      <a href="#carte"><span>01</span>Menu</a>
+      <a href="#avis"><span>02</span>Avis</a>
+      <a href="#infos"><span>03</span>Infos</a>
+    </nav>
+    <a class="bouton bouton-feu" href="https://www.takeaway.com/be/menu/the-place-to-be" target="_blank" rel="noopener">Commander</a>
+  </header>
+
+  <main>
+    <!-- Accueil -->
+    <section class="accueil" id="accueil">
+      <div>
+        <h1>
+          <span class="ligne-contour">Ça</span>
+          <span class="ligne-feu grille">Grille.<span class="barres" aria-hidden="true"></span><span class="braises" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></span>
+          <span>Devant toi.</span>
+        </h1>
+        <p class="intro">Gyros, kefta, merguez, brochettes, pittas et frites. Coupés et grillés à la commande, servis vite, à manger sur place ou à emporter.</p>
+        <div class="actions">
+          <a class="bouton bouton-feu" href="https://www.takeaway.com/be/menu/the-place-to-be" target="_blank" rel="noopener">Commander en ligne</a>
+          <a class="bouton bouton-contour" href="#carte">Voir le menu</a>
+        </div>
+        <p class="adresse-accueil">Rond-Point de la Cité Jardin 6 · 1090 Jette · 02 267 97 40</p>
+        <p class="preuve"><strong>4,2 ★</strong> sur Google · 438 avis</p>
+      </div>
+      <div class="signature" aria-hidden="true">
+        <img src="logo-texte.png" alt="The Place To Be Grill'House" width="1000" height="1000" decoding="async">
+      </div>
+    </section>
+
+    <div class="bande" aria-hidden="true">
+      <div class="bande-piste">
+        <span>Gyros</span><span>Kefta</span><span>Merguez</span><span>Brochettes</span><span>Pittas</span><span>Frites</span><span>Durums</span><span>Falafel</span>
+        <span>Gyros</span><span>Kefta</span><span>Merguez</span><span>Brochettes</span><span>Pittas</span><span>Frites</span><span>Durums</span><span>Falafel</span>
+      </div>
+    </div>
+
+    <!-- Carte : le ticket -->
+    <section class="carte-section" id="carte">
+      <div class="carte-titre">
+        <h2>Le<br>menu.</h2>
+        <p>Prix affichés sur la commande en ligne, à confirmer en salle. Sauces à 1,60 € (moutarde 1,00 €).<br><strong style="color:var(--feu)">Par où commencer :</strong> le menu gyros, l'assiette mixte, la pitta poulet ou des frites.</p>
+      </div>
+
+      <article class="ticket" aria-label="Menu de The Place To Be">
+        <header class="ticket-entete">
+          <strong>Le menu</strong>
+          <span>The Place To Be Grill'House · Jette</span>
+          <span class="ticket-sommaire">Gyros · Assiettes · Pittas · Sandwichs · Bickys · Snacks · Frites · Salades · Desserts · Boissons</span>
+        </header>
+        <button type="button" class="derouler" id="derouler" aria-expanded="false" aria-controls="ticket-corps">Voir tout le menu ↓</button>
+        <div class="ticket-corps" id="ticket-corps">
+        <div class="ticket-inner">
+        <h3>Menus gyros</h3>
+        <ul>
+          <li><span class="trait" aria-hidden="true"></span><span>Menu gyros : pitta gyros, boisson (soft au choix), frites, sauce au choix</span><span class="pointille"></span><span class="prix">13,80 €</span></li>
+        </ul>
+        <h3>Assiettes</h3>
+        <ul>
+          <li><span class="trait" aria-hidden="true"></span><span>Émincé de bœuf</span><span class="pointille"></span><span class="prix">22,80 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Émincé de poulet</span><span class="pointille"></span><span class="prix">21,80 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Steak</span><span class="pointille"></span><span class="prix">22,80 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Mixte (kefta, kefta piquant, merguez, brochette de poulet, brochette de bœuf, portion de pitta)</span><span class="pointille"></span><span class="prix">27,80 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Carbonnade maison</span><span class="pointille"></span><span class="prix">18,00 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Côtes d'agneau</span><span class="pointille"></span><span class="prix">27,80 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Entrecôte (300 g)</span><span class="pointille"></span><span class="prix">26,80 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Kefta piquant</span><span class="pointille"></span><span class="prix">23,80 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Kefta non piquant</span><span class="pointille"></span><span class="prix">23,80 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Brochette de bœuf</span><span class="pointille"></span><span class="prix">23,80 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Pitta (assiette)</span><span class="pointille"></span><span class="prix">19,90 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Falafel (assiette)</span><span class="pointille"></span><span class="prix">19,90 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Merguez</span><span class="pointille"></span><span class="prix">22,80 €</span></li>
+        </ul>
+        <h3>Pittas</h3>
+        <ul>
+          <li><span class="trait" aria-hidden="true"></span><span>Poulet</span><span class="pointille"></span><span class="prix">9,90 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Maïs</span><span class="pointille"></span><span class="prix">8,50 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Végétarien</span><span class="pointille"></span><span class="prix">7,00 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Falafel</span><span class="pointille"></span><span class="prix">8,50 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Merguez</span><span class="pointille"></span><span class="prix">9,20 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Feta</span><span class="pointille"></span><span class="prix">8,90 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Gyros</span><span class="pointille"></span><span class="prix">8,50 €</span></li>
+        </ul>
+        <h3>Sandwichs et durums</h3>
+        <ul>
+          <li><span class="trait" aria-hidden="true"></span><span>Kefta piquant</span><span class="pointille"></span><span class="prix">10,40 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Kefta non piquant</span><span class="pointille"></span><span class="prix">10,40 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Bœuf</span><span class="pointille"></span><span class="prix">10,50 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Mexicano</span><span class="pointille"></span><span class="prix">10,50 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Pide (bagna)</span><span class="pointille"></span><span class="prix">10,50 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Pide (bœuf)</span><span class="pointille"></span><span class="prix">10,50 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Pain, frites, salade</span><span class="pointille"></span><span class="prix">7,00 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Poisson</span><span class="pointille"></span><span class="prix">10,50 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Mixte</span><span class="pointille"></span><span class="prix">10,90 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Boulette</span><span class="pointille"></span><span class="prix">10,50 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Viande pitta</span><span class="pointille"></span><span class="prix">9,50 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Merguez</span><span class="pointille"></span><span class="prix">9,90 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Falafel</span><span class="pointille"></span><span class="prix">9,50 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Poulet</span><span class="pointille"></span><span class="prix">10,40 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Hamburger</span><span class="pointille"></span><span class="prix">9,80 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Fricandelle</span><span class="pointille"></span><span class="prix">9,80 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Poulycroc</span><span class="pointille"></span><span class="prix">9,80 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Viandelle spicy</span><span class="pointille"></span><span class="prix">10,40 €</span></li>
+        </ul>
+        <h3>Bickys</h3>
+        <ul>
+          <li><span class="trait" aria-hidden="true"></span><span>Bicky fish</span><span class="pointille"></span><span class="prix">7,70 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Bicky kefta</span><span class="pointille"></span><span class="prix">7,80 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Bicky cheese</span><span class="pointille"></span><span class="prix">7,10 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Bicky hamburger</span><span class="pointille"></span><span class="prix">6,70 €</span></li>
+        </ul>
+        <h3>Snacks</h3>
+        <ul>
+          <li><span class="trait" aria-hidden="true"></span><span>Croquette fromage</span><span class="pointille"></span><span class="prix">3,50 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Croquette viande</span><span class="pointille"></span><span class="prix">5,00 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Croquette crevettes</span><span class="pointille"></span><span class="prix">5,00 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Mexicano</span><span class="pointille"></span><span class="prix">4,00 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Brochette de dinde</span><span class="pointille"></span><span class="prix">5,90 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Pilons de poulet épicés</span><span class="pointille"></span><span class="prix">6,90 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Portion de viande pitta</span><span class="pointille"></span><span class="prix">6,20 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Portion de viande poulet</span><span class="pointille"></span><span class="prix">6,20 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Brochette de poulet</span><span class="pointille"></span><span class="prix">7,40 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Brochette de bœuf</span><span class="pointille"></span><span class="prix">7,40 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Brochette de cabillaud</span><span class="pointille"></span><span class="prix">6,80 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Falafel (5 pièces)</span><span class="pointille"></span><span class="prix">5,50 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Portion de viande bœuf</span><span class="pointille"></span><span class="prix">6,50 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Poulycroc</span><span class="pointille"></span><span class="prix">4,90 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Spicy viandelle</span><span class="pointille"></span><span class="prix">5,90 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Kipkets</span><span class="pointille"></span><span class="prix">5,80 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Kip fingers</span><span class="pointille"></span><span class="prix">5,80 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Bitterballen</span><span class="pointille"></span><span class="prix">4,00 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Mini loempia</span><span class="pointille"></span><span class="prix">5,50 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Cervelas</span><span class="pointille"></span><span class="prix">5,90 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Fricandelle</span><span class="pointille"></span><span class="prix">4,50 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Fricandelle spéciale</span><span class="pointille"></span><span class="prix">5,50 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Merguez (1 pièce)</span><span class="pointille"></span><span class="prix">4,50 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Kefta (1 pièce)</span><span class="pointille"></span><span class="prix">4,50 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Boulette</span><span class="pointille"></span><span class="prix">4,90 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Boulette spéciale</span><span class="pointille"></span><span class="prix">5,90 €</span></li>
+        </ul>
+        <h3>Frites</h3>
+        <ul>
+          <li><span class="trait" aria-hidden="true"></span><span>Small</span><span class="pointille"></span><span class="prix">4,00 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Medium</span><span class="pointille"></span><span class="prix">6,00 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Large</span><span class="pointille"></span><span class="prix">7,00 €</span></li>
+        </ul>
+        <h3>Salades</h3>
+        <ul>
+          <li><span class="trait" aria-hidden="true"></span><span>Salade César</span><span class="pointille"></span><span class="prix">14,90 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Salade enfant</span><span class="pointille"></span><span class="prix">6,00 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Salade pitta</span><span class="pointille"></span><span class="prix">14,90 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Salade feta</span><span class="pointille"></span><span class="prix">9,90 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Salade mixte</span><span class="pointille"></span><span class="prix">9,00 €</span></li>
+        </ul>
+        <h3>Sauces</h3>
+        <ul>
+          <li><span class="trait" aria-hidden="true"></span><span>Brazil, blanche, samouraï hot, pili-pili, poivre, riche, tartare, cocktail, curry ketchup, andalouse, américaine, américaine du chef, ketchup, mayonnaise</span><span class="pointille"></span><span class="prix">1,60 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Moutarde</span><span class="pointille"></span><span class="prix">1,00 €</span></li>
+        </ul>
+        <h3>Desserts</h3>
+        <ul>
+          <li><span class="trait" aria-hidden="true"></span><span>Mousse au chocolat</span><span class="pointille"></span><span class="prix">4,50 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Panacotta</span><span class="pointille"></span><span class="prix">4,50 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Tiramisu spéculos</span><span class="pointille"></span><span class="prix">5,50 €</span></li>
+        </ul>
+        <h3>Boissons</h3>
+        <ul>
+          <li><span class="trait" aria-hidden="true"></span><span>Ice-tea pêche, Oasis tropical, Schweppes agrumes, Uludag, Sprite, Tropico, Coca-Cola Zéro, Fanta, Ice-tea, Coca-Cola 33 cl</span><span class="pointille"></span><span class="prix">2,90 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Jupiler 33 cl (21 % vol)</span><span class="pointille"></span><span class="prix">3,50 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Red Bull (25 cl)</span><span class="pointille"></span><span class="prix">3,50 €</span></li>
+          <li><span class="trait" aria-hidden="true"></span><span>Ayran (25 cl)</span><span class="pointille"></span><span class="prix">2,50 €</span></li>
+        </ul>
+        <div class="ticket-total">
+          Commander ce menu en ligne
+          <strong><a href="https://www.takeaway.com/be/menu/the-place-to-be" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">Sur Takeaway →</a></strong>
+        </div>
+        </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Avis -->
+    <section class="avis-section" id="avis">
+      <h2>Ce qu'ils en disent<span>.</span></h2>
+      <ul class="avis-liste">
+        <li>
+          <blockquote>
+            <div class="etoiles" aria-label="5 étoiles sur 5">★★★★★</div>
+            <p>Une excellente découverte. L'assiette mixte était tout simplement délicieuse, avec des viandes savoureuses, bien assaisonnées et généreusement servies. Le service est impeccable, rapide et particulièrement chaleureux. Un patron d'une grande sympathie, souriant et très attentif à la satisfaction de ses clients. Ça fait vraiment plaisir de trouver un établissement où la qualité de l'accueil est à la hauteur de celle des plats. Je recommande les yeux fermés</p>
+            <footer>Florie Z.</footer>
+          </blockquote>
+        </li>
+        <li>
+          <blockquote>
+            <div class="etoiles" aria-label="5 étoiles sur 5">★★★★★</div>
+            <p>Tout est excellent ! Le service est incroyable, et on s’y sent très bien et l’endroit très agréable!</p>
+            <footer>Fitore G.</footer>
+          </blockquote>
+        </li>
+        <li>
+          <blockquote>
+            <div class="etoiles" aria-label="5 étoiles sur 5">★★★★★</div>
+            <p>Super bon!!!! Tout est frais. Service chaleureux et patron super sympa</p>
+            <footer>Asma S.</footer>
+          </blockquote>
+        </li>
+        <li>
+          <blockquote>
+            <div class="etoiles" aria-label="5 étoiles sur 5">★★★★★</div>
+            <p>La viande les frites sont au top très bon snack.</p>
+            <footer>Seydi C.</footer>
+          </blockquote>
+        </li>
+        <li>
+          <blockquote>
+            <div class="etoiles" aria-label="5 étoiles sur 5">★★★★★</div>
+            <p>Un super repas! Vite servis, délicieux et un accueil chaleureux et convivial</p>
+            <footer>Alexis A.</footer>
+          </blockquote>
+        </li>
+      </ul>
+    </section>
+
+    <!-- Infos -->
+    <section class="infos-section" id="infos">
+      <div class="infos-grille">
+        <div>
+          <h2>Passe<br>nous voir.</h2>
+          <p class="gros">Rond-Point de la Cité Jardin 6<br>1090 Jette</p>
+          <div class="boutons">
+            <a class="bouton bouton-noir" href="https://www.google.com/maps/search/?api=1&amp;query=Rond-Point+de+la+Cit%C3%A9+Jardin+6%2C+1090+Jette" target="_blank" rel="noopener">Itinéraire</a>
+            <a class="bouton bouton-blanc" href="tel:+3222679740">Appeler · 02 267 97 40</a>
+          </div>
+        </div>
+        <!-- Horaires fournis par Soufiane le 27/11/2026 (page du commerçant) -->
+        <div class="horaires">
+          <h3>Horaires</h3>
+          <table>
+            <tbody>
+              <tr data-jour="1"><th scope="row">Lundi</th><td class="ferme">Fermé</td></tr>
+              <tr data-jour="2"><th scope="row">Mardi</th><td>11:30 – 21:15</td></tr>
+              <tr data-jour="3"><th scope="row">Mercredi</th><td>11:30 – 22:00</td></tr>
+              <tr data-jour="4"><th scope="row">Jeudi</th><td>11:30 – 22:00</td></tr>
+              <tr data-jour="5"><th scope="row">Vendredi</th><td>11:30 – 22:00</td></tr>
+              <tr data-jour="6"><th scope="row">Samedi</th><td>11:30 – 22:00</td></tr>
+              <tr data-jour="0"><th scope="row">Dimanche</th><td>11:30 – 21:15</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pied">
+    <div class="pied-grille">
+      <div>
+        <strong>The Place To Be Grill'House</strong>
+        <p>Grillades, pittas et snacks à Jette.</p>
+      </div>
+      <a class="pied-carte" href="https://www.google.com/maps/search/?api=1&amp;query=Rond-Point+de+la+Cit%C3%A9+Jardin+6%2C+1090+Jette" target="_blank" rel="noopener">
+        <span class="pied-titre">Adresse</span>
+        <span class="pied-adresse">Rond-Point de la Cité Jardin 6<br>1090 Jette</span>
+        <span class="pied-lien">Ouvrir dans Google Maps →</span>
+      </a>
+      <div>
+        <span class="pied-titre">Contact</span>
+        <a href="tel:+3222679740">02 267 97 40</a><br>
+        <a href="https://www.takeaway.com/be/menu/the-place-to-be" target="_blank" rel="noopener">Commander en ligne</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var jour = document.querySelector('.horaires tr[data-jour="' + new Date().getDay() + '"]');
+      if (jour) jour.classList.add('aujourdhui');
+    })();
+    (function () {
+      var ticket = document.querySelector('.ticket');
+      var bouton = document.getElementById('derouler');
+      var corps = document.getElementById('ticket-corps');
+      if (!ticket || !bouton || !corps) return;
+      document.documentElement.classList.add('js');
+      corps.inert = true; // le menu n'est pas atteignable au clavier tant qu'il est replié
+      bouton.addEventListener('click', function () {
+        var ouvert = ticket.classList.toggle('ouvert');
+        bouton.setAttribute('aria-expanded', String(ouvert));
+        corps.inert = !ouvert;
+        bouton.textContent = ouvert ? 'Fermer le menu ↑' : 'Voir tout le menu ↓';
+      });
+    })();
+  </script>
+
+</body>
+</html>
